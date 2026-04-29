@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f2f7; padding: 16px; }
+
+.app { display: flex; gap: 16px; align-items: flex-start; }
+
+.sidebar {
+  width: 260px; min-width: 260px;
+  background: #fff;
+  border: 1px solid #e0e4ee;
+  border-radius: 12px;
+  padding: 16px;
+  position: sticky; top: 16px;
+}
+.sidebar h2 { font-size: 13px; font-weight: 700; color: #1a6bfa; margin-bottom: 14px; }
+.field-group { margin-bottom: 11px; }
+.field-group label { display: block; font-size: 9px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 3px; }
+.field-group input, .field-group textarea {
+  width: 100%; padding: 6px 9px;
+  border: 1px solid #dde2ee; border-radius: 6px;
+  font-size: 11px; color: #222; background: #f7f8fc;
+  outline: none; font-family: Arial, sans-serif;
+}
+.field-group input:focus, .field-group textarea:focus { border-color: #1a6bfa; background: #fff; }
+.field-group textarea { resize: vertical; min-height: 60px; line-height: 1.4; }
+
+.sec-title {
+  font-size: 9px; font-weight: 700; color: #1a6bfa;
+  text-transform: uppercase; letter-spacing: 1px;
+  margin: 14px 0 8px; padding-top: 12px;
+  border-top: 1px solid #eee;
+}
+.duty-row { display: flex; gap: 5px; margin-bottom: 4px; align-items: center; }
+.duty-row input { flex: 1; }
+.duty-del {
+  width: 22px; height: 22px; border: none; background: #fee;
+  border-radius: 4px; cursor: pointer; font-size: 12px; color: #c00;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.add-btn {
+  width: 100%; padding: 5px; border: 1px dashed #1a6bfa;
+  border-radius: 6px; background: #f0f5ff; color: #1a6bfa;
+  font-size: 10px; font-weight: 700; cursor: pointer; margin-bottom: 8px;
+}
+.print-btn {
+  width: 100%; padding: 9px; background: #1a6bfa; color: #fff;
+  border: none; border-radius: 7px; font-size: 12px; font-weight: 700;
+  cursor: pointer; margin-top: 8px;
+}
+.print-btn:hover { background: #0050d8; }
+
+/* OFFER */
+.preview { flex: 1; min-width: 0; }
+.page {
+  width: 100%; max-width: 640px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.1);
+}
+
+.cover {
+  background: #000; padding: 28px 28px 24px;
+  position: relative; overflow: hidden; min-height: 120px;
+}
+.cover-glow {
+  position: absolute; right: -40px; bottom: -50px;
+  width: 220px; height: 220px; border-radius: 50%;
+  background: radial-gradient(circle, #1a6bfa 0%, #0044cc 45%, transparent 70%);
+  opacity: 0.65;
+}
+.cover-logo {
+  background: #1a6bfa; color: #fff;
+  font-size: 13px; font-weight: 700; letter-spacing: 2px;
+  padding: 4px 11px; border-radius: 4px;
+  display: inline-block; margin-bottom: 10px; position: relative; z-index: 2;
+}
+.cover-date { font-size: 9px; color: rgba(255,255,255,0.45); margin-bottom: 4px; position: relative; z-index: 2; }
+.cover-title { font-size: 28px; font-weight: 700; color: #fff; line-height: 1.05; position: relative; z-index: 2; }
+.cover-title span { color: #1a6bfa; }
+
+.body { padding: 20px 24px; }
+.sec-label { font-size: 8px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #1a6bfa; margin-bottom: 7px; }
+.greeting { margin-bottom: 14px; }
+.greeting h2 { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.greeting p { font-size: 11px; color: #555; line-height: 1.5; }
+.role-pill { display: inline-block; background: #e8f0fe; color: #1a4fbf; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 20px; margin-top: 5px; }
+.divider { height: 1px; background: #eee; margin: 10px 0; }
+
+.cards-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+.card { background: #f7f8fc; border-radius: 8px; padding: 9px 11px; }
+.card-icon { width: 24px; height: 24px; border-radius: 6px; background: #1a6bfa; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.card-icon svg { width: 12px; height: 12px; fill: #fff; }
+.card-lbl { font-size: 7px; color: #888; margin-bottom: 2px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; }
+.card-val { font-size: 11px; font-weight: 700; color: #111; line-height: 1.3; }
+.card-sub { font-size: 9px; color: #666; margin-top: 1px; }
+
+.salary-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 12px; }
+.sal-card { border-radius: 8px; padding: 11px 13px; }
+.sal-card.grey { background: #f7f8fc; }
+.sal-card.blue { background: #1a6bfa; }
+.sal-period { font-size: 7px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.sal-card.grey .sal-period { color: #888; }
+.sal-card.blue .sal-period { color: rgba(255,255,255,0.7); }
+.sal-amount { font-size: 20px; font-weight: 700; line-height: 1; margin-bottom: 2px; }
+.sal-card.grey .sal-amount { color: #111; }
+.sal-card.blue .sal-amount { color: #fff; }
+.sal-note { font-size: 9px; line-height: 1.4; }
+.sal-card.grey .sal-note { color: #666; }
+.sal-card.blue .sal-note { color: rgba(255,255,255,0.8); }
+
+.ben-st { font-size: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #aaa; margin: 7px 0 4px; }
+.ben-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 4px; }
+.ben-item { background: #f7f8fc; border-radius: 7px; padding: 6px 8px; display: flex; gap: 6px; align-items: flex-start; }
+.ben-item.full { grid-column: 1 / -1; }
+.ben-emo { font-size: 12px; line-height: 1; min-width: 14px; }
+.ben-text { font-size: 10px; color: #222; font-weight: 600; line-height: 1.3; }
+.ben-sub { font-size: 9px; color: #777; margin-top: 1px; line-height: 1.2; }
+
+.duty-item { display: flex; gap: 7px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid #f0f0f0; }
+.duty-item:last-child { border-bottom: none; }
+.duty-dot { width: 5px; height: 5px; min-width: 5px; border-radius: 50%; background: #1a6bfa; margin-top: 4px; }
+.duty-text { font-size: 11px; color: #222; line-height: 1.4; }
+
+.values-dark { background: #0a0a0a; border-radius: 9px; padding: 13px 15px; margin: 12px 0; }
+.values-dark h3 { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 10px; line-height: 1.3; }
+.values-dark h3 .blue { color: #1a6bfa; }
+.val-item { margin-bottom: 7px; }
+.val-title { font-size: 8px; font-weight: 700; color: #5b9bff; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.8px; }
+.val-desc { font-size: 10px; color: rgba(255,255,255,0.75); line-height: 1.4; }
+
+.sign-block { background: #f7f8fc; border-radius: 8px; padding: 13px 15px; margin-top: 12px; }
+.sign-intro { font-size: 11px; color: #333; font-weight: 600; margin-bottom: 11px; }
+.sign-name-label { font-size: 9px; color: #aaa; margin-bottom: 3px; }
+.sign-name-line { border-bottom: 1px solid #bbb; margin-bottom: 12px; padding-bottom: 12px; }
+.sign-row2 { display: flex; gap: 24px; }
+.sf { flex: 1; }
+.sf-lbl { font-size: 9px; color: #888; margin-bottom: 12px; }
+.sf-line { border-bottom: 1px solid #bbb; }
+
+.footer-bar { background: #000; padding: 8px 24px; text-align: center; font-size: 8px; color: rgba(255,255,255,0.35); letter-spacing: 0.5px; }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .sidebar { display: none; }
+  .preview { width: 100%; }
+  .page { box-shadow: none; border-radius: 0; max-width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="sidebar">
+  <h2>✏️ Редактор оффера</h2>
+
+  <div class="sec-title">Сотрудник</div>
+  <div class="field-group"><label>Имя (именительный)</label><input id="f-name" value="Диана Гамова" oninput="render()"></div>
+  <div class="field-group"><label>Обращение</label><input id="f-name2" value="Диана" oninput="render()"></div>
+  <div class="field-group"><label>Должность</label><input id="f-role" value="HR ассистент по операционным вопросам" oninput="render()"></div>
+  <div class="field-group"><label>Дата оффера</label><input id="f-date" value="27 апреля 2026" oninput="render()"></div>
+
+  <div class="sec-title">Условия</div>
+  <div class="field-group"><label>Дата начала</label><input id="f-start" value="27 апреля 2026" oninput="render()"></div>
+  <div class="field-group"><label>Испытательный срок</label><input id="f-probation" value="3 месяца" oninput="render()"></div>
+  <div class="field-group"><label>Формат работы</label><input id="f-format" value="Удалённо, Пн–Пт" oninput="render()"></div>
+  <div class="field-group"><label>Рабочее время</label><input id="f-hours" value="9:00–18:00 GMT+2" oninput="render()"></div>
+
+  <div class="sec-title">Зарплата</div>
+  <div class="field-group"><label>Оклад на ИС</label><input id="f-sal1" value="900 EUR" oninput="render()"></div>
+  <div class="field-group"><label>Оклад после ИС</label><input id="f-sal2" value="1 100 EUR" oninput="render()"></div>
+  <div class="field-group"><label>Примечание</label><input id="f-salnote" value="нетто / месяц + покрытие налогов ИП" oninput="render()"></div>
+
+  <div class="sec-title">Обязанности</div>
+  <div id="duties-list"></div>
+  <button class="add-btn" onclick="addDuty()">+ Добавить обязанность</button>
+
+  <button class="print-btn" onclick="window.print()">🖨️ Скачать PDF</button>
+</div>
+
+<div class="preview">
+<div class="page">
+  <div class="cover">
+    <div class="cover-glow"></div>
+    <div class="cover-date" id="o-date"></div>
+    <div class="cover-logo">WAPI</div>
+    <div class="cover-title">Предложение<br>о <span>работе</span></div>
+  </div>
+  <div class="body">
+    <div class="greeting">
+      <div class="sec-label">Приглашение</div>
+      <h2 id="o-name"></h2>
+      <p>Компания <strong>Wapi OÜ</strong> рада пригласить тебя на позицию:</p>
+      <div class="role-pill" id="o-role"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-label">Условия</div>
+    <div class="cards-grid">
+      <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg></div><div class="card-lbl">Начало работы</div><div class="card-val" id="o-start"></div></div>
+      <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg></div><div class="card-lbl">Испытательный срок</div><div class="card-val" id="o-prob"></div></div>
+      <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div><div class="card-lbl">Формат</div><div class="card-val" id="o-format"></div><div class="card-sub" id="o-hours"></div></div>
+      <div class="card"><div class="card-icon"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 14H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div><div class="card-lbl">Контракт</div><div class="card-val">Договор с ИП</div><div class="card-sub">+ покрытие налогов</div></div>
+    </div>
+    <div class="sec-label">Зарплата</div>
+    <div class="salary-row">
+      <div class="sal-card grey"><div class="sal-period">Испытательный срок</div><div class="sal-amount" id="o-sal1"></div><div class="sal-note" id="o-salnote1"></div></div>
+      <div class="sal-card blue"><div class="sal-period">После испытательного срока</div><div class="sal-amount" id="o-sal2"></div><div class="sal-note" id="o-salnote2"></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-label">Льготы и соцпакет</div>
+    <div class="ben-st">С первого дня (во время ИС)</div>
+    <div class="ben-grid">
+      <div class="ben-item"><div class="ben-emo">📚</div><div><div class="ben-text">Подписка MyBook</div><div class="ben-sub">Книги и аудиокниги</div></div></div>
+      <div class="ben-item"><div class="ben-emo">🗣️</div><div><div class="ben-text">Разговорный клуб</div><div class="ben-sub">Практика общения с командой</div></div></div>
+      <div class="ben-item"><div class="ben-emo">📖</div><div><div class="ben-text">Книжный клуб</div><div class="ben-sub">Читаем и обсуждаем вместе</div></div></div>
+      <div class="ben-item"><div class="ben-emo">🧘</div><div><div class="ben-text">Растяжка</div><div class="ben-sub">Онлайн-занятия для команды</div></div></div>
+    </div>
+    <div class="ben-st">После испытательного срока</div>
+    <div class="ben-grid">
+      <div class="ben-item"><div class="ben-emo">🇬🇧</div><div><div class="ben-text">Английский Skyeng</div><div class="ben-sub">Уроки с преподавателем</div></div></div>
+      <div class="ben-item"><div class="ben-emo">🎂</div><div><div class="ben-text">Birthday off</div><div class="ben-sub">Выходной в день рождения</div></div></div>
+      <div class="ben-item"><div class="ben-emo">🎓</div><div><div class="ben-text">Курсы и обучение</div><div class="ben-sub">Компенсация за профразвитие</div></div></div>
+      <div class="ben-item"><div class="ben-emo">✈️</div><div><div class="ben-text">Travel-программа</div><div class="ben-sub">Путешествуй к коллегам по миру</div></div></div>
+      <div class="ben-item full"><div class="ben-emo">💚</div><div><div class="ben-text">Компенсация здоровья — 200 EUR / год</div><div class="ben-sub">Психолог, спорт, медицина, массаж</div></div></div>
+      <div class="ben-item full"><div class="ben-emo">🖥️</div><div><div class="ben-text">Рабочее место</div><div class="ben-sub">Компенсация домашнего офиса или коворкинга</div></div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="sec-label">Тебе предстоит</div>
+    <div id="o-duties"></div>
+    <div class="values-dark">
+      <h3><span style="color:#fff">Мы строим</span> <span class="blue">глобальную</span> <span style="color:#fff">логистику нового поколения</span></h3>
+      <div class="val-item"><div class="val-title">Амбиции</div><div class="val-desc">Мы ставим большие цели и идём к ним. Работа — это способ реализовать свой потенциал, а не просто отбыть 8 часов.</div></div>
+      <div class="val-item"><div class="val-title">Проактивность</div><div class="val-desc">Мы ждём от каждого активной позиции и желания влиять на продукт и процессы компании.</div></div>
+      <div class="val-item"><div class="val-title">Надёжность</div><div class="val-desc">Важно делать то, что пообещал. От каждого сотрудника зависит очень многое — мы все делаем одно дело.</div></div>
+    </div>
+    <div class="sign-block">
+      <div class="sign-intro" id="o-signtext"></div>
+      <div class="sign-name-label">Имя и фамилия</div>
+      <div class="sign-name-line"></div>
+      <div class="sign-row2">
+        <div class="sf"><div class="sf-lbl">Подпись</div><div class="sf-line"></div></div>
+        <div class="sf"><div class="sf-lbl">Дата</div><div class="sf-line"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bar">Wapi OÜ · Предложение о работе · Конфиденциальный документ</div>
+</div>
+</div>
+</div>
+
+<script>
+var duties = [
+  "Вести и поддерживать HR-таблицы в Google Sheets, Excel, Битрикс24",
+  "Собирать и актуализировать данные по выплатам, бюджетам и HR-процессам",
+  "Создавать сводные таблицы, отчёты и рабочие формы под задачи отдела",
+  "Контролировать корректность формул, расчётов и итоговых данных",
+  "Вести учёт счетов и передавать их в бухгалтерию на оплату",
+  "Ежемесячно проверять инвойсы сотрудников: суммы, реквизиты, период",
+  "Отслеживать статусы оплат и напоминать ответственным о дедлайнах"
+];
+function g(id){ return document.getElementById(id); }
+function v(id){ return g(id).value; }
+function renderDutyList(){
+  var dl = g('duties-list'); dl.innerHTML = '';
+  duties.forEach(function(d,i){
+    var row = document.createElement('div'); row.className='duty-row';
+    row.innerHTML='<input value="'+d.replace(/"/g,'&quot;')+'" oninput="duties['+i+']=this.value;renderOffer()"><button class="duty-del" onclick="removeDuty('+i+')">×</button>';
+    dl.appendChild(row);
+  });
+}
+function addDuty(){ duties.push('Новая обязанность'); renderDutyList(); renderOffer(); }
+function removeDuty(i){ duties.splice(i,1); renderDutyList(); renderOffer(); }
+function renderOffer(){
+  g('o-date').textContent=v('f-date');
+  var n2=v('f-name2'); var fem=n2.slice(-1).toLowerCase()==='а'||n2.slice(-1).toLowerCase()==='я';
+  g('o-name').textContent='Уважаем'+(fem?'ая ':'ый ')+v('f-name')+'!';
+  g('o-role').textContent=v('f-role');
+  g('o-start').textContent=v('f-start');
+  g('o-prob').textContent=v('f-probation');
+  g('o-format').textContent=v('f-format');
+  g('o-hours').textContent=v('f-hours');
+  g('o-sal1').textContent=v('f-sal1');
+  g('o-sal2').textContent=v('f-sal2');
+  g('o-salnote1').textContent=v('f-salnote');
+  g('o-salnote2').textContent=v('f-salnote');
+  g('o-signtext').textContent=v('f-name2')+', мы будем рады видеть тебя частью нашей команды!';
+  var html=''; duties.forEach(function(d){ if(d.trim()) html+='<div class="duty-item"><div class="duty-dot"></div><div class="duty-text">'+d+'</div></div>'; });
+  g('o-duties').innerHTML=html;
+}
+function render(){ renderOffer(); }
+renderDutyList(); renderOffer();
+</script>
+</body>
+</html>
